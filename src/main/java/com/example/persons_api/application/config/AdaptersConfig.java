@@ -2,6 +2,7 @@ package com.example.persons_api.application.config;
 
 import com.example.persons_api.domain.spi.BootcampGatewayPort;
 import com.example.persons_api.domain.spi.EnrollmentPersistencePort;
+import com.example.persons_api.domain.spi.EnrollmentReportPublisherPort;
 import com.example.persons_api.domain.spi.PersonPersistencePort;
 import com.example.persons_api.infrastructure.adapters.bootcampadapter.BootcampRestAdapter;
 import com.example.persons_api.infrastructure.adapters.persistenceadapter.EnrollmentPersistenceAdapter;
@@ -10,6 +11,7 @@ import com.example.persons_api.infrastructure.adapters.persistenceadapter.mapper
 import com.example.persons_api.infrastructure.adapters.persistenceadapter.mapper.PersonEntityMapper;
 import com.example.persons_api.infrastructure.adapters.persistenceadapter.repository.EnrollmentRepository;
 import com.example.persons_api.infrastructure.adapters.persistenceadapter.repository.PersonRepository;
+import com.example.persons_api.infrastructure.adapters.reportadapter.ReportEnrollmentRestAdapter;
 import io.r2dbc.spi.ConnectionFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -48,9 +50,25 @@ public class AdaptersConfig {
     }
 
     @Bean
+    public EnrollmentReportPublisherPort enrollmentReportPublisherPort(
+            PersonPersistencePort personPersistencePort,
+            WebClient reportWebClient
+    ) {
+        return new ReportEnrollmentRestAdapter(personPersistencePort, reportWebClient);
+    }
+
+    @Bean
     public WebClient bootcampWebClient(
             WebClient.Builder builder,
             @Value("${adapters.bootcamp.base-url}") String baseUrl
+    ) {
+        return builder.baseUrl(baseUrl).build();
+    }
+
+    @Bean
+    public WebClient reportWebClient(
+            WebClient.Builder builder,
+            @Value("${adapters.report.base-url}") String baseUrl
     ) {
         return builder.baseUrl(baseUrl).build();
     }

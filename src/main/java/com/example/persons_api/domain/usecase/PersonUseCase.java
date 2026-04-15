@@ -8,6 +8,7 @@ import com.example.persons_api.domain.model.Enrollment;
 import com.example.persons_api.domain.model.RegisterEnrollmentCommand;
 import com.example.persons_api.domain.spi.BootcampGatewayPort;
 import com.example.persons_api.domain.spi.EnrollmentPersistencePort;
+import com.example.persons_api.domain.spi.EnrollmentReportPublisherPort;
 import com.example.persons_api.domain.spi.PersonPersistencePort;
 import com.example.persons_api.domain.api.PersonServicePort;
 import com.example.persons_api.domain.validation.EnrollmentValidator;
@@ -25,6 +26,7 @@ public class PersonUseCase implements PersonServicePort {
     private final PersonPersistencePort personPersistencePort;
     private final EnrollmentPersistencePort enrollmentPersistencePort;
     private final BootcampGatewayPort bootcampGatewayPort;
+    private final EnrollmentReportPublisherPort enrollmentReportPublisherPort;
 
     @Override
     public Mono<Enrollment> enrollPerson(RegisterEnrollmentCommand command) {
@@ -38,7 +40,8 @@ public class PersonUseCase implements PersonServicePort {
                                         validateEnrollmentRules(validCommand.personId(), targetBootcamp)
                                                 .then(saveEnrollment(validCommand))
                                 )
-                );
+                )
+                .doOnSuccess(enrollmentReportPublisherPort::publishEnrollmentCreated);
     }
 
     @Override
